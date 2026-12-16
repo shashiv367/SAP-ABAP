@@ -1,0 +1,22 @@
+*&---------------------------------------------------------------------*
+*& Report ZFIRST_PROGRAM
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zfirst_program.
+
+WRITE: 'hello world'.
+WRITE: 'welcome to abap'.
+
+WRITE:/ '/ is required if execute in next line'.
+
+WRITE: /40 '/40 refers to center after write command'.
+WRITE: /40 'example write: /40 ....'.
+WRITE:/'after the quotes if space needed mention the number like 60, 40, 30, 20'.
+
+WRITE: / 'Chain operator'.
+
+WRITE /: 'Hello',
+'abap lang',
+'dict',
+'key-value'.
