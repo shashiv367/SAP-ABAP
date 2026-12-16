@@ -1,0 +1,61 @@
+*&---------------------------------------------------------------------*
+*& Report ZCONDITIONAL_LOOPS2
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zconditional_loops2.
+
+*WRITE: / 'Square of natural num'.
+*DO 10 TIMES.
+*  DATA(square) = sy-index * sy-index.
+*  WRITE: / square.
+*ENDDO.
+*ULINE.
+*
+*WRITE: / 'Multiplication table'.
+PARAMETERS inp TYPE i.
+*DO 10 TIMES.
+*  DATA(mul) = inp * sy-index.
+*  WRITE: / inp, '*', sy-index, '=', mul.
+*ENDDO.
+
+*WRITE: / 'Fibonacci series'.
+*
+*DATA: a TYPE i VALUE 0,
+*      b TYPE i VALUE 1,
+*      c TYPE i.
+*
+*WHILE a < inp.
+*  write: / a.
+*  c = a + b.
+*  a = b.
+*  b = c.
+*
+*ENDWHILE.
+
+*WRITE: / 'Star Pattern'.
+*DATA: row TYPE i,
+*      col TYPE i.
+*
+*DO inp TIMES.
+*  row = sy-index.
+*  col = 1.
+*  WHILE col <= row.
+*    WRITE '*'.
+*    col = col + 1.
+*  ENDWHILE.
+*  NEW-LINE.
+*ENDDO.
+
+DATA: row TYPE i,
+      col TYPE i.
+
+DO inp TIMES.
+  row = sy-index.
+  col = 1.
+  WHILE col <= row.
+    WRITE col.
+    col = col + 1.
+  ENDWHILE.
+  NEW-LINE.
+ENDDO.
