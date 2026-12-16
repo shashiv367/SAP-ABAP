@@ -1,0 +1,95 @@
+*&---------------------------------------------------------------------*
+*& Report ZABAP_PROGRAMS
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zabap_programs.
+
+WRITE: sy-datum.
+WRITE: 160 'Hello ABAP Programming'.
+ULINE.
+
+WRITE: /30 'The List of System Variables are :'.
+WRITE: /40 'Date:', 60 sy-datum.
+WRITE: /40 'Time:', 60 sy-uzeit.
+WRITE: /40 'User Name', 60 sy-uname.
+WRITE: /40 'Database', 60 sy-host.
+WRITE: /40 'Prog. Name', 60 sy-repid.
+ULINE.
+
+WRITE: /60 'Bestfriend Dictonary'.
+ULINE.
+
+WRITE: /30 'Name',
+60 'Gender',
+90 'DOB'.
+
+WRITE: /30 'jon',
+60 'male',
+90 '23/03/1989'.
+
+WRITE: /30 'smit',
+60 'female',
+90 '23/03/1989'.
+
+WRITE: /30 'doe',
+60 'male',
+90 '23/03/1989'.
+
+WRITE: /30 'jane',
+60 'female',
+90 '23/03/1989'.
+uline.
+
+write: /20 'Display character using edit mask'.
+data: val type char6 value '123456'.
+
+write: /10 'Original characters', val.
+write: /10 'edit mask', (8) val using edit mask '__:__:__'.
+uline.
+
+write: /40 'Supress all the 0'.
+data: num type n length 8.
+num = '00000011'.
+
+write: /20 'Original num', num.
+write: /20 'After supressing', num no-zero.
+uline.
+
+write: /60 'Arithematic operations using parameters'.
+
+parameters: inp1 type i,
+inp2 type i.
+
+data: res_add type i,
+res_sub type i,
+res_mul type i,
+res_div type p length 10 decimals 2,
+res_mod type i,
+res_power type p length 10 decimals 2.
+
+
+res_add = inp1 + inp2.
+WRITE: /20 'Addition', res_add.
+
+res_sub = inp1 - inp2.
+WRITE: /20 'Subtraction', res_sub.
+
+res_mul = inp1 * inp2.
+write: /20 'Multiplication',res_mul.
+
+res_power = inp1 ** inp2.
+write: /20 'Power', res_power.
+
+if inp2 <> 0.
+
+res_div = inp1 / inp2.
+write: /20 'Division',res_div.
+
+res_mod = inp1 mod inp2.
+write: /20 'Modulus',res_mod.
+
+else.
+write: /20 'Cannot be divided by zero'.
+write: /20 'Cannot be divided by zero'.
+endif.
