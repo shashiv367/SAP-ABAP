@@ -1,0 +1,45 @@
+*&---------------------------------------------------------------------*
+*& Report ZUNCONDITIONAL_LOOPS
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zunconditional_loops.
+
+DO 4 TIMES.
+  WRITE / 'hello world'.
+ENDDO.
+ULINE.
+*
+*DO 20 TIMES.
+*  WRITE / sy-index.
+*ENDDO.
+*ULINE.
+
+WRITE / 'even numbers'.
+DO 20 TIMES.
+  DATA(even_num) = sy-index * 2.
+  WRITE / even_num.
+ENDDO.
+ULINE.
+
+WRITE / 'even numbers'.
+DO 20 TIMES.
+  DATA(odd_num) = ( sy-index * 2 ) - 1.
+  WRITE / odd_num.
+ENDDO.
+ULINE.
+
+WRITE / 'Tables'.
+PARAMETERS num1 TYPE i.
+
+DO 10 TIMES.
+  DATA(mul_num) = ( sy-index * num1 ).
+  WRITE: / num1,'X',sy-index,'=', mul_num.
+ENDDO.
+
+WRITE / 'sum of numbers'.
+data(sum) = 0.
+DO 10 TIMES.
+  sum = sum + sy-index.
+ENDDO.
+write / sum.
