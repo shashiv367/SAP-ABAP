@@ -1,0 +1,40 @@
+*&---------------------------------------------------------------------*
+*& Report ZCONDITIONAL_LOOPS1
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zconditional_loops1.
+
+WRITE: / 'Conditional Loop while-endwhile'.
+
+DATA num TYPE i VALUE 1.
+
+*WHILE num <= 10.
+*  WRITE: / num.
+*  num = num + 1.
+*ENDWHILE.
+*ULINE.
+
+DATA count TYPE i VALUE 1.
+
+WHILE count <= 5.
+  WRITE: / 'Names'.
+  count = count + 1.
+ENDWHILE.
+ULINE.
+
+WRITE: / 'even numbers'.
+DATA num1 TYPE i VALUE 2.
+
+WHILE num1 <= 20.
+  WRITE: / num1.
+  num1 = num1 + 2.
+ENDWHILE.
+ULINE.
+
+WRITE: / 'odd numbers'.
+
+WHILE num <= 20.
+  WRITE: / num.
+  num = num + 2.
+ENDWHILE.
