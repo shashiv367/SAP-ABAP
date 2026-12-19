@@ -1,0 +1,113 @@
+*&---------------------------------------------------------------------*
+*& Report ZDATABASE_TABLES
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zdatabase_tables.
+
+*DATA insert1 TYPE zvendor_demo.
+*
+*insert1-mandt = sy-mandt.
+*insert1-zacc_no = '001'.
+*insert1-zvname = 'Jon'.
+*insert1-zcity = 'Hyd'.
+*insert1-zamount = 1000.
+*
+*INSERT zvendor_demo FROM insert1.
+*IF sy-subrc = 0.
+*  WRITE / 'Inserted rows Sucessfully'.
+*ELSE.
+*  WRITE / 'Insertion failed'.
+*ENDIF.
+
+*INSERT Keyword
+
+*TYPES: BEGIN OF typ_vendor1,
+*         mandt   TYPE zvendor_demo-mandt,
+*         zacc_no TYPE zvendor_demo-zacc_no,
+*         zvname  TYPE zvendor_demo-zvname,
+*         zcity   TYPE zvendor_demo-zcity,
+*         zamount TYPE zvendor_demo-zamount,
+*       END OF typ_vendor1.
+
+*DATA: insert2 TYPE typ_vendor1,
+*      ven1    TYPE TABLE OF typ_vendor1.
+*
+*insert2-mandt = sy-mandt.
+*insert2-zacc_no = '002'.
+*insert2-zvname = 'Smith'.
+*insert2-zcity = 'Delhi'.
+*insert2-zamount = 2000.
+*APPEND insert2 TO ven1.
+*CLEAR insert2.
+*
+*insert2-mandt = sy-mandt.
+*insert2-zacc_no = '003'.
+*insert2-zvname = 'Doe'.
+*insert2-zcity = 'Chennai'.
+*insert2-zamount = 3500.
+*APPEND insert2 TO ven1.
+*CLEAR insert2.
+*
+*insert2-mandt = sy-mandt.
+*insert2-zacc_no = '005'.
+*insert2-zvname = 'Jane'.
+*insert2-zcity = 'Mumbai'.
+*insert2-zamount = 4000.
+*APPEND insert2 TO ven1.
+*CLEAR insert2.
+*
+*INSERT zvendor_demo FROM TABLE ven1.
+*
+*IF sy-subrc = 0.
+*  WRITE / 'Insertion Successful'.
+*ELSE.
+*  WRITE / 'Insertion Unsuccessfu;'.
+*ENDIF.
+
+DATA: typ_vendor1 TYPE STANDARD TABLE OF zvendor_demo,
+      select1     TYPE zvendor_demo.
+
+*SELECT * FROM zvendor_demo INTO TABLE typ_vendor1.
+* <> - Not equal to
+* WHERE condition
+*select * from zvendor_demo into table @typ_vendor1 where zamount >= 2000.
+
+*WHERE ___ AND condition
+*SELECT * FROM zvendor_demo INTO TABLE @typ_vendor1 WHERE zamount >= 2000 AND zcity = 'Delhi'.
+
+*WHERE ___ OR condition
+*SELECT * FROM zvendor_demo INTO TABLE @typ_vendor1 WHERE zamount >= 2000 OR zvname = 'Smith'.
+
+*WHERE ___ BETWEEN condition
+*SELECT * FROM zvendor_demo INTO TABLE @typ_vendor1 WHERE zamount BETWEEN 1000 AND 3000.
+
+*WHERE ___ IN condition
+SELECT * FROM zvendor_demo INTO TABLE @typ_vendor1 WHERE zcity IN ( 'Hyd', 'Delhi','Mumbai' ).
+
+IF sy-subrc = 0.
+  WRITE: 'Mandt' , 20 'Account No', 40 'Name', 60 'City', 90 'Amount'.
+
+  LOOP AT typ_vendor1 INTO select1.
+    WRITE: / select1-mandt, 20 select1-zacc_no, 40 select1-zvname, 60 select1-zcity, 90 select1-zamount.
+  ENDLOOP.
+ELSE.
+  WRITE / 'All the records are empty'.
+ENDIF.
+
+*TYPES: BEGIN OF typ_vendor2,
+*         zvname TYPE zvendor_demo-zvname,
+*         zcity type zvendor_demo-zcity,
+*       END OF typ_vendor2.
+*
+*data: typ_vendor1 type standard table of typ_vendor2,
+*      select1 type typ_vendor2.
+*SELECT zvname, zcity FROM zvendor_demo INTO TABLE @typ_vendor1.
+*
+*IF sy-subrc = 0.
+*  LOOP AT typ_vendor1 INTO select1.
+*    WRITE: / select1-zvname, select1-zcity.
+*  ENDLOOP.
+*ELSE.
+*  WRITE / 'records not present'.
+*ENDIF.
