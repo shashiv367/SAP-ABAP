@@ -1,0 +1,51 @@
+*&---------------------------------------------------------------------*
+*& Report ZSTATEMENTS
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zstatements.
+
+PARAMETERS day TYPE i.
+
+WRITE /20 'Using these statements IF-ELSEIF/ELSE-ENDIF'.
+
+IF day = 1.
+  WRITE / 'Sunday'.
+ELSEIF day = 2.
+  WRITE / 'Mon'.
+ELSEIF day = 3.
+  WRITE / 'Tue'.
+ELSEIF day = 4.
+  WRITE / 'Wed'.
+ELSEIF day = 5.
+  WRITE / 'Thur'.
+ELSEIF day = 6.
+  WRITE / 'Fri'.
+ELSEIF day = 7.
+  WRITE / 'Sat'.
+ELSE.
+  WRITE / 'Days between 1 and 7'.
+ENDIF.
+ULINE.
+
+WRITE /20 'Using these statements CASE-WHEN-ENDCASE'.
+
+CASE day.
+  WHEN 1.
+    WRITE / 'Sunday'.
+  WHEN 2.
+    WRITE / 'Mon'.
+  WHEN 3.
+    WRITE / 'Tue'.
+  WHEN 4.
+    WRITE / 'Wed'.
+  WHEN 5.
+    WRITE / 'Thur'.
+  WHEN 6.
+    WRITE / 'Fri'.
+  WHEN 7.
+    WRITE / 'Sat'.
+  WHEN OTHERS.
+    WRITE / 'Days between 1 and 7'.
+ENDCASE.
+ULINE.
