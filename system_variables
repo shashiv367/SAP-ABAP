@@ -1,0 +1,15 @@
+*&---------------------------------------------------------------------*
+*& Report ZSYSTEM_VARS
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zsystem_vars.
+
+WRITE: /40 'System Variables examples'.
+ULINE.
+
+WRITE: /40 'Current Date is', 60 sy-datum.
+WRITE: /40 'Current Time is', 60 sy-uzeit.
+WRITE: /40 'Username is', 60 sy-uname.
+WRITE: /40 'Current Program Name', 60 sy-repid.
+WRITE: /40 'Title is', 60 sy-title.
