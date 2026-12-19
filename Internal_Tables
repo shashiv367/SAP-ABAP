@@ -1,0 +1,146 @@
+*&---------------------------------------------------------------------*
+*& Report ZINTERNALTABLE1
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zinternaltable1.
+
+TYPES: BEGIN OF typ_ven,
+         accno TYPE c LENGTH 10,
+         vname TYPE c LENGTH 20,
+         vcity TYPE c LENGTH 10,
+         vamt  TYPE c LENGTH 10,
+       END OF typ_ven.
+
+DATA: ven_details TYPE typ_ven,
+      ven_table   TYPE TABLE OF typ_ven.
+
+*Append
+ven_details-accno = '001'.
+ven_details-vname = 'Joe'.
+ven_details-vcity = 'Hyd'.
+ven_details-vamt = '1000'.
+APPEND ven_details TO ven_table.
+CLEAR ven_details.
+
+ven_details-accno = '002'.
+ven_details-vname = 'Smith'.
+ven_details-vcity = 'Pune'.
+ven_details-vamt = '7000'.
+APPEND ven_details TO ven_table.
+CLEAR ven_details.
+
+ven_details-accno = '004'.
+ven_details-vname = 'Brock'.
+ven_details-vcity = 'Delhi'.
+ven_details-vamt = '5000'.
+APPEND ven_details TO ven_table.
+CLEAR ven_details.
+
+*Collect module
+ven_details-accno = '005'.
+ven_details-vname = 'Jane'.
+ven_details-vcity = 'Hyd'.
+ven_details-vamt = '3000'.
+COLLECT ven_details INTO ven_table.
+CLEAR ven_details.
+
+ven_details-accno = '005'.
+ven_details-vname = 'Jane'.
+ven_details-vcity = 'Hyd'.
+ven_details-vamt = '3000'.
+COLLECT ven_details INTO ven_table.
+CLEAR ven_details.
+
+ven_details-accno = '006'.
+ven_details-vname = 'Doe'.
+ven_details-vcity = 'Mumbai'.
+ven_details-vamt = '1000'.
+APPEND ven_details TO ven_table.
+CLEAR ven_details.
+
+*Collect module
+ven_details-accno = '007'.
+ven_details-vname = 'Karen'.
+ven_details-vcity = 'Chennai'.
+ven_details-vamt = '5000'.
+COLLECT ven_details INTO ven_table.
+CLEAR ven_details.
+
+ven_details-accno = '007'.
+ven_details-vname = 'Karen'.
+ven_details-vcity = 'Chennai'.
+ven_details-vamt = '5000'.
+COLLECT ven_details INTO ven_table.
+CLEAR ven_details.
+
+ven_details-accno = '008'.
+ven_details-vname = 'Lewis'.
+ven_details-vcity = 'Delhi'.
+ven_details-vamt = '9000'.
+APPEND ven_details TO ven_table.
+CLEAR ven_details.
+
+*Insert at certain index
+ven_details-accno = '003'.
+ven_details-vname = 'Erwin'.
+ven_details-vcity = 'Chennai'.
+ven_details-vamt = '9000'.
+INSERT ven_details INTO ven_table INDEX 3.
+CLEAR ven_details.
+
+*Modify and update
+*ven_details-accno = '002'.
+*ven_details-vname = 'Smith'.
+*ven_details-vcity = 'Mumbai'.
+*MODIFY ven_table FROM ven_details INDEX 2.
+
+*Read specific values.
+*READ TABLE ven_table INTO ven_details WITH KEY accno = '009'.
+*READ TABLE ven_table INTO ven_details INDEX 3.
+*
+*
+*IF sy-subrc = 0.
+*  WRITE: / 'Account Number:', ven_details-accno.
+*  WRITE: / 'Vendor Name:', ven_details-vname.
+*  WRITE: / 'City:', ven_details-vcity.
+*
+*ELSE.
+*  WRITE / 'Vendor not found'.
+*ENDIF.
+
+*Delete 3 types
+*WHERE condition
+*DELETE ven_table FROM ven_details WHERE accno = 004.
+
+*Using Index
+*Delete ven_table index 5.
+
+*Delete all records
+*CLEAR ven_table.
+*REFRESH ven_table.
+
+*Sort the table according the user
+*SORT ven_table BY accno.
+
+*Delete adjacent duplicates
+*DELETE ADJACENT DUPLICATES FROM ven_table COMPARING accno.
+
+*SORTING
+*SORT ven_table BY accno ASCENDING.
+*SORT ven_table BY accno DESCENDING.
+
+*multiple fields
+*SORT ven_table BY vcity ASCENDING vname ASCENDING.
+
+
+
+WRITE: / 'Account No', 20 'Vendor Name', 40 'City', 60 'Amount'.
+LOOP  AT ven_table INTO ven_details.
+  WRITE: / ven_details-accno, 20 ven_details-vname, 40 ven_details-vcity, 60 ven_details-vamt.
+ENDLOOP.
+
+*Types of Internal tables
+*Standard Table  ---> DATA: table_name TYPE STANDARD TABLE OF typ_table, table_details TYPE typ_table.
+*Sorted Table   ---> DATA: table_name TYPE sORTED TABLE OF typ_table, WITH UNIQUE KEY field_name.
+*Hashed Table   ---> DATA: table_name TYPE HASHED TABLE OF typ_table, WITH UNIQUE KEY field_name.
