@@ -1,0 +1,26 @@
+*&---------------------------------------------------------------------*
+*& Report ZJOINS_PROG
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zjoins_prog.
+
+*INNER JOIN*
+
+SELECT
+  a~zclient_id,
+  a~zclientname,
+  a~zcity,
+  b~zbankid,
+  b~zbankname
+  FROM
+  zclient AS a
+  INNER JOIN
+  zbank AS b
+  ON
+  a~zclient_id = b~zclient_id
+  INTO TABLE @DATA(it_res).
+
+LOOP AT it_res INTO DATA(wa_res).
+  WRITE: / wa_res-zclient_id, 20 wa_res-zbankid, 40 wa_res-zclientname, 60 wa_res-zcity, 80 wa_res-zbankname.
+ENDLOOP.
