@@ -1,0 +1,24 @@
+*&---------------------------------------------------------------------*
+*& Report ZAGGREGATE
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zaggregate.
+
+SELECT COUNT( * ) FROM zvendor_demo INTO @DATA(total).
+
+WRITE: 'Total Records: ', total.
+
+SELECT SUM( zamount ) FROM zvendor_demo INTO @DATA(total_amt).
+WRITE: / 'Total Amount: ',total_amt.
+
+SELECT MAX( zamount ) FROM zvendor_demo INTO @DATA(max_amt).
+WRITE: / 'Max Amount: ',max_amt.
+
+SELECT MIN( zamount ) FROM zvendor_demo INTO @DATA(min_amt).
+WRITE: / 'Min Amount: ',min_amt.
+
+data avg_amt type f.
+
+SELECT AVG( zamount ) FROM zvendor_demo INTO @avg_amt.
+WRITE: / 'Average Amount: ',avg_amt.
