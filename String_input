@@ -1,0 +1,52 @@
+*&---------------------------------------------------------------------*
+*& Report ZSTRING1
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zstring1.
+*PARAMETERS: inp  TYPE c LENGTH 10.
+*            inp1 TYPE c LENGTH 10.
+*num type i.
+
+*data len type i.
+*DATA temp TYPE c length 10.
+*data res type c length 100.
+
+*data: left type c length 20,
+*      right type c length 20,
+*      up type c length 20.
+**
+*len = strlen( inp ).
+*write: / 'length of string',len.
+
+*do num times.
+*  write: / inp.
+*  enddo.
+
+*temp = inp.
+*inp = inp1.
+*inp1 = temp.
+*
+*WRITE: / inp.
+*write: / inp1.
+
+*concatenate inp inp1 into res separated by space.
+*write: / res.
+
+*left = inp.
+*right = inp.
+*up = inp.
+*
+*shift left left.
+*shift right right.
+*shift up up to 'tech'.
+*
+*write: / left.
+*write: / right.
+*write: / up.
+
+PARAMETERS p_text TYPE c LENGTH 100.
+
+TRANSLATE p_text USING 'EG'.
+
+WRITE: / 'Modified String:', p_text.
