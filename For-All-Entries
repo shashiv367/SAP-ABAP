@@ -1,0 +1,73 @@
+*&---------------------------------------------------------------------*
+*& Report ZFOR_ALL_ENTRIES
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zfor_all_entries.
+
+
+*DATA: it_client TYPE TABLE OF zclient,
+*      it_bank   TYPE TABLE OF zbank,
+*      wa_bank   TYPE zbank.
+*
+*SELECT *
+*  FROM zclient
+*  WHERE zcity = 'Hyderabad'
+*  INTO TABLE @it_client.
+*
+*
+*IF it_client IS NOT INITIAL.
+*
+*  SELECT *
+*    FROM zbank
+*    FOR ALL ENTRIES IN @it_client
+*    WHERE zclient_id = @it_client-zclient_id
+*    INTO TABLE @it_bank.
+*
+*    WRITE: / 'BANK-ID', 20 'CLIENT-ID', 40 'BANKNAME'.
+*  LOOP AT it_bank INTO wa_bank.
+*
+*    WRITE: / wa_bank-zbankid,
+*             wa_bank-zclient_id,
+*             wa_bank-zbankname.
+*
+*  ENDLOOP.
+*
+*ELSE.
+*
+*  WRITE: / 'No client records found'.
+*
+*ENDIF.
+
+DATA: it_client TYPE TABLE OF zclient,
+      it_bank   TYPE TABLE OF zbank,
+      wa_bank   TYPE zbank.
+
+SELECT *
+  FROM zclient
+  WHERE zcity = 'Gurgaon'
+  INTO TABLE @it_client.
+
+
+IF it_client IS NOT INITIAL.
+
+  SELECT *
+    FROM zbank
+    FOR ALL ENTRIES IN @it_client
+    WHERE zclient_id = @it_client-zclient_id
+    INTO TABLE @it_bank.
+
+    WRITE: / 'BANK-ID', 20 'CLIENT-ID', 40 'BANKNAME'.
+  LOOP AT it_bank INTO wa_bank.
+
+    WRITE: / wa_bank-zbankid,
+             wa_bank-zclient_id,
+             wa_bank-zbankname.
+
+  ENDLOOP.
+
+ELSE.
+
+  WRITE: / 'No client records found'.
+
+ENDIF.
