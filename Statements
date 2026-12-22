@@ -1,0 +1,23 @@
+*&---------------------------------------------------------------------*
+*& Report ZSTATEMENTS1
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT ZSTATEMENTS1.
+
+DATA lv_input(2) TYPE n VALUE 10.
+
+DO 10 TIMES.
+  lv_input = lv_input + 1.
+  CHECK lv_input = 15.
+  WRITE: / 'The Output is' , lv_input.
+ENDDO.
+
+DO 10 TIMES.
+  lv_input = lv_input + 1.
+  IF lv_input = 14.
+    CONTINUE.
+    ENDIF.
+    WRITE: lv_input.
+ENDDO.
+
