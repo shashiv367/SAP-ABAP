@@ -1,0 +1,110 @@
+*&---------------------------------------------------------------------*
+*& Report ZSTRING_OPERATIONS1
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT ZSTRING_OPERATIONS1.
+
+*SUBSTRING*
+DATA: lv_value(50) TYPE c VALUE '91-040-3456789',
+      lv_city(20) TYPE c,
+      lv_country(10) TYPE c,
+      lv_num(10) TYPE c.
+
+lv_country = lv_value+0(2).
+WRITE: / 'Country Code: ', lv_country.
+lv_city = lv_value+3(3).
+WRITE: / 'City Code: ' , lv_city.
+lv_num = lv_value+7(10).
+WRITE: / 'Phone Number: ', lv_num.
+
+
+*DATA: lv_inp1(10) TYPE c VALUE '0123456789',
+*      lv_inp2(10) TYPE c VALUE '0123456789',
+*      lv_inp3(10) TYPE c VALUE '0123456789'.
+*
+*SHIFT lv_inp1 by 5 PLACES.
+*WRITE: / 'LEFT: ', lv_inp1.
+*
+*SHIFT lv_inp2 by 4 PLACES RIGHT.
+*WRITE: / 'RIght: ', lv_inp2.
+*
+*SHIFT lv_inp3 by 4 PLACES CIRCULAR.
+*WRITE: / 'Circular: ', lv_inp3.
+*
+*DATA: lv_res(10) TYPE c VALUE '7000000000',
+*      lv_res2(10) TYPE c VALUE '0000000007'.
+*
+*CONDENSE lv_res.
+*SHIFT lv_res RIGHT DELETING TRAILING '0'.
+*WRITE: / lv_res.
+*
+*SHIFT lv_res2 LEFT DELETING LEADING '0'.
+*WRITE: / lv_res2.
+
+*DATA: lv_inp(20) TYPE c VALUE 'WELCOME HOME',
+*      lv_inp2(20) TYPE c VALUE 'welcome home',
+*      lv_rule(10) TYPE c VALUE 'wWhHeE'.
+*
+*TRANSLATE lv_inp2 USING lv_rule.
+*WRITE : / lv_inp2.
+
+*TRANSLATE lv_inp TO LOWER CASE.
+* WRITE: / lv_inp.
+*
+*TRANSLATE lv_inp2 TO UPPER CASE.
+*WRITE: / lv_inp2.
+
+
+
+*DATA: lv_inp4(50) TYPE c VALUE '     Welcome    To Hello     World          '.
+*
+*FIND 'to' IN lv_inp4 IGNORING CASE.
+*
+*IF sy-subrc = 0.
+*  WRITE: / 'Sucessfull', sy-subrc.
+*  ELSE.
+*    WRITE: / 'Unsucessful', sy-subrc.
+*
+*ENDIF.
+
+*DATA : lv_inp1(10) TYPE c VALUE 'Welcome',
+*      lv_inp2(10) TYPE c VALUE 'To',
+*      lv_inp3(10) TYPE c VALUE 'Home',
+*      lv_res TYPE string.
+*
+*DATA : lv_out1(10) TYPE c,
+*      lv_out2(10) TYPE c,
+*      lv_out3(10) TYPE c.
+*
+**CONDENSE*
+*DATA: lv_inp4 TYPE string VALUE '     Welcome    To Hello     World          ',
+*      lv_len(2) TYPE N.
+*
+*lv_len = STRLEN( lv_inp4 ).
+*WRITE: / 'Before Condense: ',  lv_inp4,
+*/ 'Length of String', lv_len.
+*
+*CONDENSE lv_inp4.
+*
+*lv_len = STRLEN( lv_inp4 ).
+*WRITE : / 'After Condense: ', lv_inp4,
+*/ 'Length of String', lv_len.
+*
+*CONDENSE lv_inp4 NO-GAPS.
+*
+*lv_len = STRLEN( lv_inp4 ).
+*WRITE : / 'Condense No-Gaps', lv_inp4,
+*/ 'Length of String', lv_len.
+
+**CONCATENATE*
+*
+*CONCATENATE lv_inp1 lv_inp2 lv_inp3 INTO lv_res SEPARATED BY ' '.
+*
+*WRITE: 'The result is: ' , / lv_res.
+*
+**SPLIT*
+*
+*SPLIT lv_res AT ' ' INTO lv_out1 lv_out2 lv_out3.
+*
+*WRITE : / 'Result after Split: ', / lv_out1, / lv_out2, / lv_out3.
