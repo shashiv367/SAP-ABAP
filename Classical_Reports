@@ -13,7 +13,8 @@ TYPES : BEGIN OF lty_data,
         END OF lty_data.
 
 DATA : lt_data  TYPE TABLE OF lty_data,
-       lwa_data TYPE lty_data.
+       lwa_data TYPE lty_data,
+       lv_ono TYPE zdenono.
 
 DATA: lv_ono   TYPE zdenono,
       lv_odate TYPE zdeodate,
@@ -51,6 +52,17 @@ ENDIF.
 IF sy-subrc = 0.
   WRITE: / lwa_data-ono,lwa_data-odate, lwa_data-ta, lwa_data-curr.
 ENDIF.
+
+LOOP AT lt_data INTO lwa_data.
+  WRITE: / lwa_data-ono,lwa_data-odate, lwa_data-ta, lwa_data-curr.
+ENDLOOP.     
+
+SELECT-OPTIONS : s_ono FOR lv_ono.
+*When using select option after where condition use IN keyword and in data *
+SELECT ono odate ta curr
+  FROM zordh28
+  INTO TABLE lt_data
+  WHERE ono IN s_ono.
 
 LOOP AT lt_data INTO lwa_data.
   WRITE: / lwa_data-ono,lwa_data-odate, lwa_data-ta, lwa_data-curr.
