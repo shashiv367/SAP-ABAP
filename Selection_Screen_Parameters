@@ -1,0 +1,33 @@
+*&---------------------------------------------------------------------*
+*& Report ZDEMO_PARAMETERS
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zdemo_parameters.
+
+DATA: lv_ono TYPE zdeono_28.
+
+SELECTION-SCREEN : BEGIN OF BLOCK b1 WITH FRAME TITLE TEXT-000. "Text Symbols 000-999
+
+  SELECT-OPTIONS: s_ono FOR lv_ono. "DEFAULT 1 TO 5. "NO INTERVALS NO-EXTENSION. "OBLIGATORY.
+
+  PARAMETERS : p_ono(10) TYPE n. "OBLIGATORY."Mandatory Field "DEFAULT 1.
+*Radio Button*
+  SELECTION-SCREEN: BEGIN OF LINE.
+    PARAMETERS: p_r1 TYPE c RADIOBUTTON GROUP r1.
+    SELECTION-SCREEN: COMMENT 3(3) TEXT-001.
+    PARAMETERS: p_r2 TYPE c RADIOBUTTON GROUP r1. "DEFAULT 'X' for true 'X' is used
+    SELECTION-SCREEN: COMMENT 9(3) TEXT-002.
+    PARAMETERS: p_r3 TYPE c RADIOBUTTON GROUP r1.
+    SELECTION-SCREEN: COMMENT 15(3) TEXT-003.
+  SELECTION-SCREEN: END OF LINE.
+*CHECKBOX*
+  SELECTION-SCREEN: BEGIN OF LINE.
+    PARAMETERS: p_chck1 AS CHECKBOX.
+    SELECTION-SCREEN: COMMENT 3(5) TEXT-004.
+    PARAMETERS: p_chck2 AS CHECKBOX.
+    SELECTION-SCREEN: COMMENT 12(6) TEXT-005.
+  SELECTION-SCREEN: END OF LINE.
+SELECTION-SCREEN : END OF BLOCK b1.
+
+WRITE: 1.
