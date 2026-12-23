@@ -1,0 +1,57 @@
+*&---------------------------------------------------------------------*
+*& Report ZORDER_HEADER_DETAILS
+*&---------------------------------------------------------------------*
+*&
+*&---------------------------------------------------------------------*
+REPORT zorder_header_details.
+
+TYPES : BEGIN OF lty_data,
+          ono   TYPE zdenono,
+          odate TYPE zdeodate,
+          ta    TYPE zdeta,
+          curr  TYPE zdecur,
+        END OF lty_data.
+
+DATA : lt_data  TYPE TABLE OF lty_data,
+       lwa_data TYPE lty_data.
+
+DATA: lv_ono   TYPE zdenono,
+      lv_odate TYPE zdeodate,
+      lv_ta    TYPE zdeta,
+      lv_curr  TYPE zdecur.
+
+PARAMETERS: p_ono(10) TYPE n.
+
+SELECT ono odate ta curr
+  FROM zordh28
+  INTO TABLE lt_data
+  WHERE ono = p_ono.
+
+When retrieving a single query workares can be used to retrieve it by not using the read and loop statement*
+SELECT SINGLE ono odate ta curr
+  FROM zordh28
+  INTO lwa_data
+  WHERE ono = p_ono.
+
+IF sy-subrc = 0.
+  WRITE: / lwa_data-ono,lwa_data-odate, lwa_data-ta, lwa_data-curr.
+ENDIF.
+
+Calling through variables instead of workarea and internal tables*
+SELECT SINGLE ono odate ta curr
+  FROM zordh28
+  INTO ( lv_ono, lv_odate, lv_ta, lv_curr )
+  WHERE ono = p_ono.
+
+IF sy-subrc = 0.
+  WRITE: / lv_ono, lv_odate, lv_ta, lv_curr.
+ENDIF.
+
+ READ TABLE lt_data INTO lwa_data INDEX 1.
+IF sy-subrc = 0.
+  WRITE: / lwa_data-ono,lwa_data-odate, lwa_data-ta, lwa_data-curr.
+ENDIF.
+
+LOOP AT lt_data INTO lwa_data.
+  WRITE: / lwa_data-ono,lwa_data-odate, lwa_data-ta, lwa_data-curr.
+ENDLOOP.
