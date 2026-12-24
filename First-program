@@ -1,22 +1,91 @@
 *&---------------------------------------------------------------------*
-*& Report ZFIRST_PROGRAM
+*& Report ZFIRST_PROGRAM_EXTENDED
 *&---------------------------------------------------------------------*
-*&
-*&---------------------------------------------------------------------*
-REPORT zfirst_program.
+REPORT zfirst_program_extended.
 
-WRITE: 'hello world'.
-WRITE: 'welcome to abap'.
+*----------------------------------------------------------------------*
+* 1. Classic WRITE & Formatting
+*----------------------------------------------------------------------*
+WRITE: / 'Hello world'.
+WRITE:   'Welcome to ABAP'.
+WRITE: / '/ moves output to a new line'.
+WRITE: /40 'Column 40 (roughly centered on standard list)'.
+WRITE: / 'Text before gap', 60 'Starts at column 60'.
 
-WRITE:/ '/ is required if execute in next line'.
+* Chained WRITE statement (colon before the first keyword, commas between items)
+WRITE: / 'Chain operator:', 'Hello', 'ABAP lang', 'Dict', 'Key-value'.
 
-WRITE: /40 '/40 refers to center after write command'.
-WRITE: /40 'example write: /40 ....'.
-WRITE:/'after the quotes if space needed mention the number like 60, 40, 30, 20'.
+ULINE. " Draws a horizontal line across the classic list
 
-WRITE: / 'Chain operator'.
+*----------------------------------------------------------------------*
+* 2. Data Declarations & String Operations
+*----------------------------------------------------------------------*
+DATA: lv_name     TYPE string VALUE 'ABAP Developer',
+      lv_year     TYPE i      VALUE 2026,
+      lv_price    TYPE p DECIMALS 2 VALUE '1499.50',
+      lv_currency TYPE waers  VALUE 'INR',
+      lv_message  TYPE string.
 
-WRITE /: 'Hello',
-'abap lang',
-'dict',
-'key-value'.
+lv_message = |{ lv_name } - { lv_year }|. " String template (modern ABAP)
+WRITE: / lv_message.
+WRITE: / 'Amount:', lv_price CURRENCY lv_currency.
+
+*----------------------------------------------------------------------*
+* 3. Constants, Parameters (Selection Screen), & Conditions
+*----------------------------------------------------------------------*
+CONSTANTS gc_tax_rate TYPE p DECIMALS 2 VALUE '0.18'.
+
+PARAMETERS: p_qty TYPE i DEFAULT 2.
+
+DATA lv_total TYPE p DECIMALS 2.
+lv_total = ( lv_price * p_qty ) * ( 1 + gc_tax_rate ).
+
+IF p_qty <= 0.
+  WRITE: / 'Quantity must be greater than zero.'.
+ELSE.
+  WRITE: / 'Qty:', p_qty, 'Total (incl. tax):', lv_total CURRENCY lv_currency.
+ENDIF.
+
+*----------------------------------------------------------------------*
+* 4. Structures & Internal Tables (Modern ABAP)
+*----------------------------------------------------------------------*
+TYPES: BEGIN OF ty_course,
+         code  TYPE c LENGTH 6,
+         title TYPE string,
+         hours TYPE i,
+       END OF ty_course.
+
+DATA lt_courses TYPE STANDARD TABLE OF ty_course WITH EMPTY KEY.
+
+lt_courses = VALUE #(
+  ( code = 'BC400' title = 'ABAP Workbench Foundations' hours = 24 )
+  ( code = 'BC401' title = 'ABAP Objects'               hours = 32 )
+  ( code = 'BC430' title = 'ABAP Dictionary'            hours = 16 )
+).
+
+SKIP.
+WRITE: / 'Course Catalog:'.
+ULINE.
+
+LOOP AT lt_courses INTO DATA(ls_course).
+  WRITE: / ls_course-code, 12 ls_course-title(35), 50 ls_course-hours, 'hrs'.
+ENDLOOP.
+
+*----------------------------------------------------------------------*
+* 5. Local Class / Modularization Example
+*----------------------------------------------------------------------*
+CLASS lcl_helper DEFINITION.
+  PUBLIC SECTION.
+    CLASS-METHODS format_line
+      IMPORTING iv_label TYPE string
+                iv_value TYPE string.
+ENDCLASS.
+
+CLASS lcl_helper IMPLEMENTATION.
+  METHOD format_line.
+    WRITE: / iv_label, 30 ':', 33 iv_value.
+  ENDMETHOD.
+ENDCLASS.
+
+SKIP.
+lcl_helper=>format_line( iv_label = 'Status' iv_value = 'Ready for Open SQL' ).
