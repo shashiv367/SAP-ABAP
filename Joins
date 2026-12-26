@@ -1,68 +1,197 @@
 *&---------------------------------------------------------------------*
 *& Report ZJOINS_PROG
 *&---------------------------------------------------------------------*
-*&
-*&---------------------------------------------------------------------*
 REPORT zjoins_prog.
 
-*INNER JOIN*
+TABLES: zclient, zbank.
 
-*SELECT
-*  a~zclient_id,
-*  a~zclientname,
-*  a~zcity,
-*  b~zbankid,
-*  b~zbankname
-*  FROM
-*  zclient AS a
-*  INNER JOIN
-*  zbank AS b
-*  ON
-*  a~zclient_id = b~zclient_id
-*  INTO TABLE @DATA(it_res).
-*
-*LOOP AT it_res INTO DATA(wa_res).
-*  WRITE: / wa_res-zclient_id, 20 wa_res-zbankid, 40 wa_res-zclientname, 60 wa_res-zcity, 80 wa_res-zbankname.
-*ENDLOOP.
+PARAMETERS:
+  p_inner TYPE c RADIOBUTTON GROUP g1 DEFAULT 'X',
+  p_left  TYPE c RADIOBUTTON GROUP g1,
+  p_right TYPE c RADIOBUTTON GROUP g1,
+  p_cross TYPE c RADIOBUTTON GROUP g1,
+  p_multi TYPE c RADIOBUTTON GROUP g1,
+  p_union TYPE c RADIOBUTTON GROUP g1,
+  p_full  TYPE c RADIOBUTTON GROUP g1.
 
-*LEFT OUTER JOIN*
+START-OF-SELECTION.
 
-*SELECT
-*  a~zclient_id,
-*  a~zclientname,
-*  a~zcity,
-*  b~zbankid
-*  FROM
-*  zclient AS a
-*  LEFT OUTER JOIN
-*  zbank AS b
-*  ON
-*  a~zclient_id = b~zclient_id
-*  INTO TABLE @DATA(it_res2).
-*LOOP AT it_res2 INTO DATA(wa_res2).
-*  WRITE: / wa_res2-zclient_id, 20 wa_res2-zbankid, 40 wa_res2-zclientname, 60 wa_res2-zcity.
-*ENDLOOP.
+  CASE 'X'.
+    WHEN p_inner.
+      PERFORM run_inner_join.
+    WHEN p_left.
+      PERFORM run_left_join.
+    WHEN p_right.
+      PERFORM run_right_join.
+    WHEN p_cross.
+      PERFORM run_cross_join.
+    WHEN p_multi.
+      PERFORM run_multi_condition_join.
+    WHEN p_union.
+      PERFORM run_union_all.
+    WHEN p_full.
+      PERFORM run_full_join_workaround.
+  ENDCASE.
 
-*RIGHT OUTER JOIN*
+*&---------------------------------------------------------------------*
+*& Form run_inner_join
+*&---------------------------------------------------------------------*
+FORM run_inner_join.
+  SELECT a~zclient_id,
+         a~zclientname,
+         a~zcity,
+         b~zbankid,
+         b~zbankname
+    FROM zclient AS a
+    INNER JOIN zbank AS b
+      ON a~zclient_id = b~zclient_id
+    INTO TABLE @DATA(lt_res).
 
-*SELECT
-*  a~zclient_id,
-*  a~zclientname,
-*  b~zbankid
-*  FROM
-*  zclient AS a
-*  RIGHT OUTER JOIN
-*  zbank AS b
-*  ON
-*  a~zclient_id = b~zclient_id
-*  INTO TABLE @DATA(it_res2).
-*LOOP AT it_res2 INTO DATA(wa_res2).
-*  WRITE: / wa_res2-zclient_id, 20 wa_res2-zbankid, 40 wa_res2-zclientname.
-*ENDLOOP.
+  WRITE: / '--- INNER JOIN ---'.
+  LOOP AT lt_res INTO DATA(ls_res).
+    WRITE: / ls_res-zclient_id, 20 ls_res-zbankid,
+             40 ls_res-zclientname, 60 ls_res-zcity, 80 ls_res-zbankname.
+  ENDLOOP.
+ENDFORM.
 
-*CROSS JOIN*
+*&---------------------------------------------------------------------*
+*& Form run_left_join
+*&---------------------------------------------------------------------*
+FORM run_left_join.
+  SELECT a~zclient_id,
+         a~zclientname,
+         a~zcity,
+         b~zbankid,
+         b~zbankname
+    FROM zclient AS a
+    LEFT OUTER JOIN zbank AS b
+      ON a~zclient_id = b~zclient_id
+    INTO TABLE @DATA(lt_res).
 
-*SELECT * FROM zclient CROSS JOIN zbank INTO TABLE @DATA(it_res2).
-*  LOOP AT it_res2 INTO DATA(wa_res2).
-*  WRITE: / wa_res2-zclient-zclient_id, 20 wa_res2-zclient-zclientname, 40 wa_res2-zclient-zcity, 60 wa_res2-zbank-zbankid, 80 wa_res2-zbank-zbankname.
-*ENDLOOP.
+  WRITE: / '--- LEFT OUTER JOIN ---'.
+  LOOP AT lt_res INTO DATA(ls_res).
+    WRITE: / ls_res-zclient_id, 20 ls_res-zbankid,
+             40 ls_res-zclientname, 60 ls_res-zcity, 80 ls_res-zbankname.
+  ENDLOOP.
+ENDFORM.
+
+*&---------------------------------------------------------------------*
+*& Form run_right_join
+*&---------------------------------------------------------------------*
+FORM run_right_join.
+  SELECT a~zclient_id,
+         a~zclientname,
+         b~zbankid,
+         b~zbankname
+    FROM zclient AS a
+    RIGHT OUTER JOIN zbank AS b
+      ON a~zclient_id = b~zclient_id
+    INTO TABLE @DATA(lt_res).
+
+  WRITE: / '--- RIGHT OUTER JOIN ---'.
+  LOOP AT lt_res INTO DATA(ls_res).
+    WRITE: / ls_res-zclient_id, 20 ls_res-zbankid,
+             40 ls_res-zclientname, 60 ls_res-zbankname.
+  ENDLOOP.
+ENDFORM.
+
+*&---------------------------------------------------------------------*
+*& Form run_cross_join
+*&---------------------------------------------------------------------*
+FORM run_cross_join.
+  SELECT a~zclient_id,
+         a~zclientname,
+         a~zcity,
+         b~zbankid,
+         b~zbankname
+    FROM zclient AS a
+    CROSS JOIN zbank AS b
+    INTO TABLE @DATA(lt_res).
+
+  WRITE: / '--- CROSS JOIN ---'.
+  LOOP AT lt_res INTO DATA(ls_res).
+    WRITE: / ls_res-zclient_id, 20 ls_res-zclientname,
+             40 ls_res-zcity, 60 ls_res-zbankid, 80 ls_res-zbankname.
+  ENDLOOP.
+ENDFORM.
+
+*&---------------------------------------------------------------------*
+*& Form run_multi_condition_join (Join + Client/Status filter + Aggregate)
+*&---------------------------------------------------------------------*
+FORM run_multi_condition_join.
+  " Example: join on client ID AND mandt (if non-client-specific/explicit),
+  " plus filter on LEFT-joined table with COALESCE for NULL/initial display.
+  SELECT a~zclient_id,
+         a~zclientname,
+         COALESCE( b~zbankname, 'NO BANK' ) AS zbankname,
+         COUNT( b~zbankid )                 AS bank_count
+    FROM zclient AS a
+    LEFT OUTER JOIN zbank AS b
+      ON  a~zclient_id = b~zclient_id
+     AND  b~zbankid   <> @space
+    GROUP BY a~zclient_id, a~zclientname, b~zbankname
+    ORDER BY a~zclient_id
+    INTO TABLE @DATA(lt_res).
+
+  WRITE: / '--- LEFT JOIN + COALESCE + COUNT ---'.
+  LOOP AT lt_res INTO DATA(ls_res).
+    WRITE: / ls_res-zclient_id, 20 ls_res-zclientname,
+             50 ls_res-zbankname, 75 ls_res-bank_count.
+  ENDLOOP.
+ENDFORM.
+
+*&---------------------------------------------------------------------*
+*& Form run_union_all (Combine client IDs and bank client IDs)
+*&---------------------------------------------------------------------*
+FORM run_union_all.
+  SELECT zclient_id AS id, zclientname AS label, @abap_true AS is_client
+    FROM zclient
+    UNION ALL
+    SELECT zclient_id AS id, zbankname   AS label, @abap_false AS is_client
+    FROM zbank
+    INTO TABLE @DATA(lt_res).
+
+  WRITE: / '--- UNION ALL ---'.
+  LOOP AT lt_res INTO DATA(ls_res).
+    WRITE: / ls_res-id, 20 ls_res-label, 60 ls_res-is_client.
+  ENDLOOP.
+ENDFORM.
+
+*&---------------------------------------------------------------------*
+*& Form run_full_join_workaround (LEFT UNION RIGHT for unmatched rows)
+*&---------------------------------------------------------------------*
+FORM run_full_join_workaround.
+  TYPES: BEGIN OF ty_full,
+           zclient_id  TYPE zclient-zclient_id,
+           zclientname TYPE zclient-zclientname,
+           zbankid     TYPE zbank-zbankid,
+           zbankname   TYPE zbank-zbankname,
+         END OF ty_full.
+
+  DATA: lt_full TYPE STANDARD TABLE OF ty_full WITH EMPTY KEY,
+        lt_left LIKE lt_full,
+        lt_right LIKE lt_full.
+
+  SELECT a~zclient_id, a~zclientname, b~zbankid, b~zbankname
+    FROM zclient AS a
+    LEFT OUTER JOIN zbank AS b
+      ON a~zclient_id = b~zclient_id
+    INTO TABLE @lt_left.
+
+  SELECT a~zclient_id, a~zclientname, b~zbankid, b~zbankname
+    FROM zclient AS a
+    RIGHT OUTER JOIN zbank AS b
+      ON a~zclient_id = b~zbankid
+    INTO TABLE @lt_right.
+
+  APPEND LINES OF lt_left  TO lt_full.
+  APPEND LINES OF lt_right TO lt_full.
+  SORT lt_full BY zclient_id zbankid.
+  DELETE ADJACENT DUPLICATES FROM lt_full COMPARING zclient_id zbankid.
+
+  WRITE: / '--- FULL OUTER JOIN (WORKAROUND) ---'.
+  LOOP AT lt_full INTO DATA(ls_full).
+    WRITE: / ls_full-zclient_id, 20 ls_full-zclientname,
+             45 ls_full-zbankid, 65 ls_full-zbankname.
+  ENDLOOP.
+ENDFORM.
