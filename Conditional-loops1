@@ -1,40 +1,70 @@
 *&---------------------------------------------------------------------*
-*& Report ZCONDITIONAL_LOOPS1
+*& Report ZCONDITIONAL_LOOPS2
 *&---------------------------------------------------------------------*
-*&
-*&---------------------------------------------------------------------*
-REPORT zconditional_loops1.
+REPORT zconditional_loops2.
 
-WRITE: / 'Conditional Loop while-endwhile'.
+DATA: lv_num   TYPE i,
+      lv_sum   TYPE i,
+      lv_fact  TYPE i,
+      lv_row   TYPE i,
+      lv_col   TYPE i,
+      lv_found TYPE abap_bool.
 
-DATA num TYPE i VALUE 1.
+* 1. Accumulator (sum of 1 to 10)
+lv_num = 1.
+lv_sum = 0.
+WHILE lv_num <= 10.
+  lv_sum = lv_sum + lv_num.
+  lv_num = lv_num + 1.
+ENDWHILE.
+WRITE: / 'Sum 1..10:', lv_sum.
+ULINE.
 
-*WHILE num <= 10.
-*  WRITE: / num.
-*  num = num + 1.
-*ENDWHILE.
-*ULINE.
+* 2. Factorial with guard condition (stops before integer overflow)
+lv_num  = 5.
+lv_fact = 1.
+WHILE lv_num > 1.
+  lv_fact = lv_fact * lv_num.
+  lv_num  = lv_num - 1.
+ENDWHILE.
+WRITE: / 'Factorial of 5:', lv_fact.
+ULINE.
 
-DATA count TYPE i VALUE 1.
-
-WHILE count <= 5.
-  WRITE: / 'Names'.
-  count = count + 1.
+* 3. Countdown with CHECK (skip 3) and EXIT (stop at 1)
+lv_num = 5.
+WHILE lv_num > 0.
+  IF lv_num = 3.
+    lv_num = lv_num - 1.
+    CONTINUE.
+  ENDIF.
+  WRITE: / 'Countdown:', lv_num.
+  IF lv_num = 1.
+    EXIT.
+  ENDIF.
+  lv_num = lv_num - 1.
 ENDWHILE.
 ULINE.
 
-WRITE: / 'even numbers'.
-DATA num1 TYPE i VALUE 2.
-
-WHILE num1 <= 20.
-  WRITE: / num1.
-  num1 = num1 + 2.
+* 4. Search with sentinel / flag (stop as soon as condition is met)
+lv_num   = 1.
+lv_found = abap_false.
+WHILE lv_num <= 50 AND lv_found = abap_false.
+  IF ( lv_num MOD 7 = 0 ) AND ( lv_num MOD 5 = 0 ).
+    WRITE: / 'First multiple of 5 and 7:', lv_num.
+    lv_found = abap_true.
+  ENDIF.
+  lv_num = lv_num + 1.
 ENDWHILE.
 ULINE.
 
-WRITE: / 'odd numbers'.
-
-WHILE num <= 20.
-  WRITE: / num.
-  num = num + 2.
+* 5. Nested WHILE loop (multiplication table 1..3)
+lv_row = 1.
+WHILE lv_row <= 3.
+  lv_col = 1.
+  WHILE lv_col <= 3.
+    WRITE: / lv_row, 'x', lv_col, '=', ( lv_row * lv_col ).
+    lv_col = lv_col + 1.
+  ENDWHILE.
+  ULINE.
+  lv_row = lv_row + 1.
 ENDWHILE.
