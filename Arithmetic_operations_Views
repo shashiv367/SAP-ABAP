@@ -1,0 +1,28 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Arithematic Operations'
+@Metadata.ignorePropagatedAnnotations: true
+define view entity zarithematic_operations
+  as select from zsales_item1
+{
+  key order_id                                           as Order_id,
+      product                                            as Product,
+      price                                              as Price,
+      quantity                                           as Quantity,
+      discount                                           as Discount,
+
+      //Literals: same value in every record
+      'EUR'                                              as CurrencyCode,
+      //Multiplication
+      price * quantity                                   as GrossAmount,
+      //Subtraction
+      price * quantity - discount                        as NetAmount,
+      //Division
+      division(price * quantity - discount, quantity, 2) as UnitPrice,
+      
+      case order_type
+      when 'S' then 'Sale'
+      when 'R' then 'Return'
+      else 'Unkown'
+      end as OrderType
+}
