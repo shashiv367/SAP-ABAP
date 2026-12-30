@@ -1,0 +1,51 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Currency Conversion'
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZCURRENCY_CONVERSION
+  as select from zsales_item1
+{
+  key order_id                                     as OrderId,
+      product                                      as Product,
+      price                                        as Price,
+      quantity                                     as Quantity,
+      discount                                     as Discount,
+      order_type                                   as OrderType,
+
+      cast('EUR'as abap.cuky)                      as CurrencyCode,
+
+      price * quantity                             as GrossAmount,
+      price * quantity - discount                  as NetAmount,
+
+      // final amount in EUR
+      @Semantics.amount.currencyCode:'CurrencyCode'
+      cast(case order_type
+      when 'R' then - (price * quantity - discount)
+      else
+      price * quantity - discount
+      end as abap.curr(15,2))                      as FinalAmount,
+
+      // final amount in INR
+      @Semantics.amount.currencyCode:'TargetCurrency'
+      currency_conversion(
+      amount=>cast(case order_type
+      when'R'then - (price * quantity - discount)
+      else price * quantity - discount
+      end as abap.curr(15,2)),
+      source_currency=>cast('EUR'as abap.cuky),
+      target_currency=>cast('INR'as abap.cuky),
+      exchange_rate_date=>$session.system_date,
+      exchange_rate_type=>'M',
+      error_handling=>'SET_TO_NULL'
+      )                                            as AmountInInr,
+
+      cast('INR'as abap.cuky)                      as TargetCurrency,
+
+      case order_type
+      when'S'then'Sale'
+      when'R'then'Return'
+      else'Unknown'
+      end                                          as OrderTypeText,
+
+      division(price*quantity-discount,quantity,2) as UnitPrice
+}
