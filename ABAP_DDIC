@@ -1,153 +1,185 @@
-
 REPORT ZDDIC_ALL_TOPICS.
 
-* 2. STRUCTURE
+*--------------------------------------------------------------------*
+* 0. DDIC REFERENCE NOTES (CREATE IN SE11 BEFORE ACTIVATING)
+*--------------------------------------------------------------------*
+* - DOMAINS:
+*     ZEMP_ID_DOM     -> NUMC 6
+*     ZEMP_NAME_DOM   -> CHAR 40 (lowercase allowed)
+*     ZEMP_AGE_DOM    -> NUMC 2  (value range 18 - 65)
+*     ZEMP_SAL_DOM    -> CURR 13, DEC 2 (ref currency WAERS)
+*
+* - DATA ELEMENTS:
+*     ZEMP_ID, ZEMP_NAME, ZEMP_AGE, ZEMP_SALARY
+*
+* - TRANSPARENT TABLE:
+*     ZEMPLOYEE       -> MANDT (KEY), EMP_ID (KEY), EMP_NAME,
+*                        EMP_AGE, EMP_SALARY, CURRENCY
+*                        Includes: .INCLUDE ZEMP_AUDIT_INC
+*                        Append:   .APPEND  ZEMP_EXT_APP
+*
+* - GLOBAL STRUCTURE: ZST_EMPLOYEE
+* - GLOBAL TABLE TYPE:  ZTT_EMPLOYEE (LINE TYPE ZST_EMPLOYEE)
+* - VIEW:             ZV_EMP_DEPT (Database / Projection view)
+* - SEARCH HELP:      ZSH_EMPLOYEE (used on PARAMETERS/SELECT-OPTIONS)
+* - LOCK OBJECT:      EZ_EMPLOYEE  (generates ENQUEUE_EZ_EMPLOYEE /
+*                                   DEQUEUE_EZ_EMPLOYEE)
 
+*--------------------------------------------------------------------*
+* 1. SELECTION SCREEN & SEARCH HELP (DDIC F4 INTEGRATION)
+*--------------------------------------------------------------------*
+PARAMETERS: p_emp_id TYPE zemp_id MATCHCODE OBJECT zsh_employee.
 
-TYPES: BEGIN OF TY_EMPLOYEE,
-         EMP_ID     TYPE ZEMP_ID,
-         EMP_NAME   TYPE ZEMP_NAME,
-         EMP_AGE    TYPE ZEMP_AGE,
-         EMP_SALARY TYPE ZEMP_SALARY,
-       END OF TY_EMPLOYEE.
+*--------------------------------------------------------------------*
+* 2. STRUCTURE (LOCAL MIRROR OF DDIC / GLOBAL STRUCTURE)
+*--------------------------------------------------------------------*
+TYPES: BEGIN OF ty_employee,
+         emp_id     TYPE zemp_id,
+         emp_name   TYPE zemp_name,
+         emp_age    TYPE zemp_age,
+         emp_salary TYPE zemp_salary,
+       END OF ty_employee.
 
+*--------------------------------------------------------------------*
+* 3. INTERNAL TABLE TYPES (LOCAL + GLOBAL DDIC TABLE TYPE)
+*--------------------------------------------------------------------*
+DATA: it_employee TYPE STANDARD TABLE OF ty_employee,
+      wa_employee TYPE ty_employee.
 
-* 3. INTERNAL TABLE TYPES
+* Global DDIC Table Type equivalent (if created in SE11):
+* DATA: it_global TYPE ztt_employee.
 
+DATA: it_sorted TYPE SORTED TABLE OF ty_employee
+                WITH UNIQUE KEY emp_id.
 
-DATA: IT_EMPLOYEE TYPE STANDARD TABLE OF TY_EMPLOYEE,
-      WA_EMPLOYEE TYPE TY_EMPLOYEE.
+DATA: it_hashed TYPE HASHED TABLE OF ty_employee
+                WITH UNIQUE KEY emp_id.
 
-DATA: IT_SORTED TYPE SORTED TABLE OF TY_EMPLOYEE
-                WITH UNIQUE KEY EMP_ID.
+*--------------------------------------------------------------------*
+* 4. INSERT EMPLOYEE RECORDS (IN-MEMORY)
+*--------------------------------------------------------------------*
+wa_employee-emp_id     = 101.
+wa_employee-emp_name   = 'RAHUL'.
+wa_employee-emp_age    = 22.
+wa_employee-emp_salary = 30000.
+APPEND wa_employee TO it_employee.
 
-DATA: IT_HASHED TYPE HASHED TABLE OF TY_EMPLOYEE
-                WITH UNIQUE KEY EMP_ID.
+wa_employee-emp_id     = 102.
+wa_employee-emp_name   = 'PRIYA'.
+wa_employee-emp_age    = 23.
+wa_employee-emp_salary = 40000.
+APPEND wa_employee TO it_employee.
 
+wa_employee-emp_id     = 103.
+wa_employee-emp_name   = 'KIRAN'.
+wa_employee-emp_age    = 24.
+wa_employee-emp_salary = 50000.
+APPEND wa_employee TO it_employee.
 
-* 4. INSERT EMPLOYEE RECORDS
-
-
-WA_EMPLOYEE-EMP_ID = 101.
-WA_EMPLOYEE-EMP_NAME = 'RAHUL'.
-WA_EMPLOYEE-EMP_AGE = 22.
-WA_EMPLOYEE-EMP_SALARY = 30000.
-APPEND WA_EMPLOYEE TO IT_EMPLOYEE.
-
-WA_EMPLOYEE-EMP_ID = 102.
-WA_EMPLOYEE-EMP_NAME = 'PRIYA'.
-WA_EMPLOYEE-EMP_AGE = 23.
-WA_EMPLOYEE-EMP_SALARY = 40000.
-APPEND WA_EMPLOYEE TO IT_EMPLOYEE.
-
-WA_EMPLOYEE-EMP_ID = 103.
-WA_EMPLOYEE-EMP_NAME = 'KIRAN'.
-WA_EMPLOYEE-EMP_AGE = 24.
-WA_EMPLOYEE-EMP_SALARY = 50000.
-APPEND WA_EMPLOYEE TO IT_EMPLOYEE.
-
-
+*--------------------------------------------------------------------*
 * 5. DISPLAY RECORDS
-
-
+*--------------------------------------------------------------------*
 WRITE: / 'EMPLOYEE DETAILS'.
 ULINE.
 
-LOOP AT IT_EMPLOYEE INTO WA_EMPLOYEE.
-
-  WRITE: / WA_EMPLOYEE-EMP_ID,
-           WA_EMPLOYEE-EMP_NAME,
-           WA_EMPLOYEE-EMP_AGE,
-           WA_EMPLOYEE-EMP_SALARY.
-
+LOOP AT it_employee INTO wa_employee.
+  WRITE: / wa_employee-emp_id,
+           wa_employee-emp_name,
+           wa_employee-emp_age,
+           wa_employee-emp_salary.
 ENDLOOP.
 
-
+*--------------------------------------------------------------------*
 * 6. SORTED TABLE
+*--------------------------------------------------------------------*
+it_sorted = it_employee.
 
-
-IT_SORTED = IT_EMPLOYEE.
-
-SORT IT_SORTED BY EMP_ID.
-
-WRITE: /.
-WRITE: / 'SORTED EMPLOYEE DETAILS'.
+WRITE: /, / 'SORTED EMPLOYEE DETAILS'.
 ULINE.
 
-LOOP AT IT_SORTED INTO WA_EMPLOYEE.
-
-  WRITE: / WA_EMPLOYEE-EMP_ID,
-           WA_EMPLOYEE-EMP_NAME.
-
+LOOP AT it_sorted INTO wa_employee.
+  WRITE: / wa_employee-emp_id,
+           wa_employee-emp_name.
 ENDLOOP.
 
-
+*--------------------------------------------------------------------*
 * 7. HASHED TABLE
+*--------------------------------------------------------------------*
+it_hashed = it_employee.
 
-
-IT_HASHED = IT_EMPLOYEE.
-
-WRITE: /.
-WRITE: / 'HASHED TABLE DETAILS'.
+WRITE: /, / 'HASHED TABLE DETAILS'.
 ULINE.
 
-LOOP AT IT_HASHED INTO WA_EMPLOYEE.
-
-  WRITE: / WA_EMPLOYEE-EMP_ID,
-           WA_EMPLOYEE-EMP_NAME.
-
+LOOP AT it_hashed INTO wa_employee.
+  WRITE: / wa_employee-emp_id,
+           wa_employee-emp_name.
 ENDLOOP.
 
-
+*--------------------------------------------------------------------*
 * 8. READ TABLE
+*--------------------------------------------------------------------*
+READ TABLE it_employee INTO wa_employee
+  WITH KEY emp_id = 102.
 
-
-READ TABLE IT_EMPLOYEE INTO WA_EMPLOYEE
-WITH KEY EMP_ID = 102.
-
-IF SY-SUBRC = 0.
-
-  WRITE: /.
-  WRITE: / 'EMPLOYEE FOUND'.
-  WRITE: / WA_EMPLOYEE-EMP_NAME,
-           WA_EMPLOYEE-EMP_SALARY.
-
+IF sy-subrc = 0.
+  WRITE: /, / 'EMPLOYEE FOUND',
+         / wa_employee-emp_name, wa_employee-emp_salary.
 ELSE.
-
   WRITE: / 'EMPLOYEE NOT FOUND'.
-
 ENDIF.
 
-
+*--------------------------------------------------------------------*
 * 9. MODIFY RECORD
+*--------------------------------------------------------------------*
+READ TABLE it_employee INTO wa_employee
+  WITH KEY emp_id = 101.
 
-
-READ TABLE IT_EMPLOYEE INTO WA_EMPLOYEE
-WITH KEY EMP_ID = 101.
-
-IF SY-SUBRC = 0.
-
-  WA_EMPLOYEE-EMP_SALARY = 35000.
-
-  MODIFY IT_EMPLOYEE FROM WA_EMPLOYEE
-  INDEX SY-TABIX.
-
+IF sy-subrc = 0.
+  wa_employee-emp_salary = 35000.
+  MODIFY it_employee FROM wa_employee INDEX sy-tabix.
 ENDIF.
 
-
+*--------------------------------------------------------------------*
 * 10. DELETE RECORD
+*--------------------------------------------------------------------*
+DELETE it_employee WHERE emp_id = 103.
 
-
-DELETE IT_EMPLOYEE WHERE EMP_ID = 103.
-
-WRITE: /.
-WRITE: / 'FINAL EMPLOYEE RECORDS'.
+WRITE: /, / 'FINAL EMPLOYEE RECORDS'.
 ULINE.
 
-LOOP AT IT_EMPLOYEE INTO WA_EMPLOYEE.
-
-  WRITE: / WA_EMPLOYEE-EMP_ID,
-           WA_EMPLOYEE-EMP_NAME,
-           WA_EMPLOYEE-EMP_SALARY.
-
+LOOP AT it_employee INTO wa_employee.
+  WRITE: / wa_employee-emp_id,
+           wa_employee-emp_name,
+           wa_employee-emp_salary.
 ENDLOOP.
+
+*--------------------------------------------------------------------*
+* 11. DATABASE TABLE OPERATIONS (PERSISTENCE + LOCK OBJECT)
+*--------------------------------------------------------------------*
+* Uncomment once ZEMPLOYEE and EZ_EMPLOYEE are active in SE11:
+*
+* CALL FUNCTION 'ENQUEUE_EZ_EMPLOYEE'
+*   EXPORTING
+*     emp_id         = 101
+*     _scope         = '2'
+*   EXCEPTIONS
+*     foreign_lock   = 1
+*     system_failure = 2
+*     OTHERS         = 3.
+*
+* IF sy-subrc = 0.
+*   MODIFY zemployee FROM TABLE it_employee.   " Insert or update rows
+*   UPDATE zemployee SET emp_salary = 36000 WHERE emp_id = 101.
+*   DELETE FROM zemployee WHERE emp_id = 103.
+*   COMMIT WORK.
+*
+*   CALL FUNCTION 'DEQUEUE_EZ_EMPLOYEE'
+*     EXPORTING
+*       emp_id = 101.
+* ENDIF.
+*
+* * Reading via DDIC View (or CDS view in modern ABAP):
+* SELECT emp_id, emp_name, emp_age, emp_salary
+*   FROM zv_emp_dept
+*   INTO TABLE @DATA(it_from_view)
+*   WHERE emp_id = @p_emp_id.
