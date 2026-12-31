@@ -1,95 +1,88 @@
 *&---------------------------------------------------------------------*
 *& Report ZABAP_PROGRAMS
 *&---------------------------------------------------------------------*
-*&
-*&---------------------------------------------------------------------*
 REPORT zabap_programs.
 
-WRITE: sy-datum.
-WRITE: 160 'Hello ABAP Programming'.
-ULINE.
+TYPES: BEGIN OF ty_friend,
+         name   TYPE string,
+         gender TYPE c LENGTH 6,
+         dob    TYPE c LENGTH 10,
+       END OF ty_friend.
 
-WRITE: /30 'The List of System Variables are :'.
-WRITE: /40 'Date:', 60 sy-datum.
-WRITE: /40 'Time:', 60 sy-uzeit.
-WRITE: /40 'User Name', 60 sy-uname.
-WRITE: /40 'Database', 60 sy-host.
-WRITE: /40 'Prog. Name', 60 sy-repid.
-ULINE.
+PARAMETERS: p_inp1 TYPE i OBLIGATORY,
+            p_inp2 TYPE i OBLIGATORY.
 
-WRITE: /60 'Bestfriend Dictonary'.
-ULINE.
+DATA: gt_friends TYPE STANDARD TABLE OF ty_friend WITH EMPTY KEY,
+      gv_val     TYPE c LENGTH 6 VALUE '123456',
+      gv_num     TYPE n LENGTH 8 VALUE '00000011',
+      gv_res_div TYPE p LENGTH 10 DECIMALS 2,
+      gv_res_pow TYPE p LENGTH 10 DECIMALS 2,
+      gv_err_msg TYPE string.
 
-WRITE: /30 'Name',
-60 'Gender',
-90 'DOB'.
+START-OF-SELECTION.
 
-WRITE: /30 'jon',
-60 'male',
-90 '23/03/1989'.
+  " 1. System variables
+  WRITE: / 'Hello ABAP Programming',
+         / sy-datum.
+  ULINE.
 
-WRITE: /30 'smit',
-60 'female',
-90 '23/03/1989'.
+  WRITE: / 'The List of System Variables are:'.
+  WRITE: / 'Date:',      25 sy-datum,
+         / 'Time:',      25 sy-uzeit,
+         / 'User Name:', 25 sy-uname,
+         / 'Database:',  25 sy-host,
+         / 'Prog. Name:', 25 sy-repid.
+  ULINE.
 
-WRITE: /30 'doe',
-60 'male',
-90 '23/03/1989'.
+  " 2. Friends dictionary (table-driven)
+  gt_friends = VALUE #(
+    ( name = 'jon'  gender = 'male'   dob = '23/03/1989' )
+    ( name = 'smit' gender = 'female' dob = '23/03/1989' )
+    ( name = 'doe'  gender = 'male'   dob = '23/03/1989' )
+    ( name = 'jane' gender = 'female' dob = '23/03/1989' )
+  ).
 
-WRITE: /30 'jane',
-60 'female',
-90 '23/03/1989'.
-uline.
+  WRITE: / 'Bestfriend Dictionary'.
+  ULINE.
+  WRITE: / 'Name', 20 'Gender', 32 'DOB'.
 
-write: /20 'Display character using edit mask'.
-data: val type char6 value '123456'.
+  LOOP AT gt_friends INTO DATA(ls_friend).
+    WRITE: / ls_friend-name,
+           20 ls_friend-gender,
+           32 ls_friend-dob.
+  ENDLOOP.
+  ULINE.
 
-write: /10 'Original characters', val.
-write: /10 'edit mask', (8) val using edit mask '__:__:__'.
-uline.
+  " 3. Edit mask
+  WRITE: / 'Display character using edit mask',
+         / 'Original characters:', 25 gv_val,
+         / 'Edit mask:',           25 (8) gv_val USING EDIT MASK '__:__:__'.
+  ULINE.
 
-write: /40 'Supress all the 0'.
-data: num type n length 8.
-num = '00000011'.
+  " 4. Suppress leading zeros
+  WRITE: / 'Suppress all leading zeros',
+         / 'Original num:',     25 gv_num,
+         / 'After suppressing:', 25 gv_num NO-ZERO.
+  ULINE.
 
-write: /20 'Original num', num.
-write: /20 'After supressing', num no-zero.
-uline.
+  " 5. Arithmetic operations
+  WRITE: / 'Arithmetic operations using parameters',
+         / 'Addition:',       25 ( p_inp1 + p_inp2 ),
+         / 'Subtraction:',    25 ( p_inp1 - p_inp2 ),
+         / 'Multiplication:', 25 ( p_inp1 * p_inp2 ).
 
-write: /60 'Arithematic operations using parameters'.
+  TRY.
+      gv_res_pow = p_inp1 ** p_inp2.
+      WRITE: / 'Power:', 25 gv_res_pow.
+    CATCH cx_sy_arithmetic_error INTO DATA(lx_pow_err).
+      gv_err_msg = lx_pow_err->get_text( ).
+      WRITE: / 'Power error:', 25 gv_err_msg.
+  ENDTRY.
 
-parameters: inp1 type i,
-inp2 type i.
-
-data: res_add type i,
-res_sub type i,
-res_mul type i,
-res_div type p length 10 decimals 2,
-res_mod type i,
-res_power type p length 10 decimals 2.
-
-
-res_add = inp1 + inp2.
-WRITE: /20 'Addition', res_add.
-
-res_sub = inp1 - inp2.
-WRITE: /20 'Subtraction', res_sub.
-
-res_mul = inp1 * inp2.
-write: /20 'Multiplication',res_mul.
-
-res_power = inp1 ** inp2.
-write: /20 'Power', res_power.
-
-if inp2 <> 0.
-
-res_div = inp1 / inp2.
-write: /20 'Division',res_div.
-
-res_mod = inp1 mod inp2.
-write: /20 'Modulus',res_mod.
-
-else.
-write: /20 'Cannot be divided by zero'.
-write: /20 'Cannot be divided by zero'.
-endif.
+  IF p_inp2 <> 0.
+    gv_res_div = p_inp1 / p_inp2.
+    WRITE: / 'Division:', 25 gv_res_div,
+           / 'Modulus:',  25 ( p_inp1 MOD p_inp2 ).
+  ELSE.
+    WRITE: / 'Cannot divide by zero (Division & Modulus skipped).'.
+  ENDIF.
